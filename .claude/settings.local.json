@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://api.openweathermap.org/data/2.5/onecall?lat=40.7128&lon=-74.0060&appid=02c98d27f431df5748dfe4ccf0c67b09&units=metric\")",
+      "Bash(curl -s \"https://api.openweathermap.org/data/3.0/onecall?lat=40.7128&lon=-74.0060&appid=02c98d27f431df5748dfe4ccf0c67b09&units=metric\")",
+      "Bash(curl -s \"https://api.openweathermap.org/data/2.5/weather?lat=40.7128&lon=-74.0060&appid=02c98d27f431df5748dfe4ccf0c67b09&units=metric\")",
+      "Bash(curl -s \"https://api.openweathermap.org/data/2.5/forecast?lat=40.7128&lon=-74.0060&appid=02c98d27f431df5748dfe4ccf0c67b09&units=metric&cnt=8\")",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(echo \"Exit: $?\")"
+    ]
+  }
+}

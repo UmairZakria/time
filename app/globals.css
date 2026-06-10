@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+:root {
+  --text-xs-fluid: 12px;
+  --text-sm-fluid: 14px;
+  --text-base-fluid: 16px;
+  --text-lg-fluid: 18px;
+  --text-xl-fluid: 20px;
+  --text-2xl-fluid: 24px;
+  --text-3xl-fluid: 30px;
+  --text-4xl-fluid: 36px;
+  --text-5xl-fluid: 48px;
+  --text-6xl-fluid: 60px;
+  --text-7xl-fluid: 72px;
+  --text-8xl-fluid: 96px;
+  --text-9xl-fluid: 128px;
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --text-xs-fluid: 0.65vw;
+    --text-sm-fluid: 0.75vw;
+    --text-base-fluid: 0.85vw;
+    --text-lg-fluid: 1vw;
+    --text-xl-fluid: 1.25vw;
+    --text-2xl-fluid: 1.5vw;
+    --text-3xl-fluid: 2vw;
+    --text-4xl-fluid: 2.5vw;
+    --text-5xl-fluid: 3vw;
+    --text-6xl-fluid: 4vw;
+    --text-7xl-fluid: 5vw;
+    --text-8xl-fluid: 6vw;
+    --text-9xl: 7vw;
+  }
+}
+
+@theme {
+  --font-poppins: "poppins", sans-serif;
+  --font-comfortaa: "Comfortaa", sans-serif;
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+  --color-primary: #2eafff;
+  --color-dark-bg: #111111;
+  --text-xs: var(--text-xs-fluid);
+  --text-sm: var(--text-sm-fluid);
+  --text-base: var(--text-base-fluid);
+  --text-lg: var(--text-lg-fluid);
+  --text-xl: var(--text-xl-fluid);
+  --text-2xl: var(--text-2xl-fluid);
+  --text-3xl: var(--text-3xl-fluid);
+  --text-4xl: var(--text-4xl-fluid);
+  --text-5xl: var(--text-5xl-fluid);
+  --text-6xl: var(--text-6xl-fluid);
+  --text-7xl: var(--text-7xl-fluid);
+  --text-8xl: var(--text-8xl-fluid);
+  --text-9xl: var(--text-9xl-fluid);
+}
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(15, 15, 15, 0.6);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-card-bright {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 3D Perspective & Tilt */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.tilt-element {
+  transform-style: preserve-3d;
+  transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.tilt-child {
+  transform: translateZ(40px);
+}
+
+.tilt-child-lg {
+  transform: translateZ(70px);
+}
+
+/* Custom Scrollbar for details modal */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Keyframe Animations for Particles */
+@keyframes rain-fall {
+  0% {
+    transform: translateY(-100%) translateX(0);
+  }
+  100% {
+    transform: translateY(100vh) translateX(-50px);
+  }
+}
+
+@keyframes snow-drift {
+  0% {
+    transform: translateY(-10%) translateX(-10px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(15px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(100vh) translateX(-10px) rotate(360deg);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes sun-pulsate {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08) rotate(180deg);
+    opacity: 0.65;
+  }
+}
+
+@keyframes cloud-move {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Skeleton shimmer used while images are loading. The base layer is a dark
+   gradient; a brighter "wave" sweeps across to indicate progress. */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  background-size: 200% 100%;
+  background-color: rgba(10, 10, 10, 0.6);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+  animation: shimmer-sweep 1.6s linear infinite;
+}
+
+/* Reduced motion: skip the sweep so the placeholder stays static. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+  }
+}
+
+/* CSS Weather Particles Class Triggers */
+.animate-rain {
+  animation: rain-fall 1.2s linear infinite;
+}
+
+.animate-snow {
+  animation: snow-drift 6s ease-in-out infinite;
+}
+
+.animate-star {
+  animation: star-twinkle 3s ease-in-out infinite;
+}
+
+.animate-sun-pulse {
+  animation: sun-pulsate 12s ease-in-out infinite;
+}
+
+.animate-cloud-slow {
+  animation: cloud-move 180s linear infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-soft 4s ease-in-out infinite;
+}
+
+/* Text Shadows for extreme legibility over light/busy images */
+.text-shadow-glow {
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+.text-shadow-dark {
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.8),
+    0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.text-shadow-dark-subtle {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-none {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
