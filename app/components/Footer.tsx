@@ -23,7 +23,6 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-black text-gray-300 border-t border-white/5 py-12 px-6 md:px-12 font-poppins relative z-40">
-      
       {/* Top Banner Link */}
       {/* <div className="w-full flex justify-center mb-10 pb-8 border-b border-white/5">
         <Link 
@@ -37,18 +36,42 @@ export default function Footer() {
 
       {/* Grid columns */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 items-start">
-        
         {/* Column 1: Time */}
         <div className="flex flex-col gap-4">
           <h4 className="font-orbitron font-bold text-lg tracking-widest text-[#2EAFFF] uppercase select-none">
             Time
           </h4>
           <div className="flex flex-col gap-2.5 text-sm">
-            <Link href="/time/current" className="hover:text-white transition-colors">Your current time</Link>
-            <Link href="/timer/10-minutes" className="hover:text-white transition-colors">10 minute timer</Link>
-            <Link href="/timer/5-minutes" className="hover:text-white transition-colors">5 minute timer</Link>
-            <Link href="/time/india" className="hover:text-white transition-colors">Time in India</Link>
-            <Link href="/world-clock" className="hover:text-white transition-colors">World Clock</Link>
+            <Link
+              href="/time/current"
+              className="hover:text-white transition-colors"
+            >
+              Your current time
+            </Link>
+            <Link
+              href="/timer/10-minutes"
+              className="hover:text-white transition-colors"
+            >
+              10 minute timer
+            </Link>
+            <Link
+              href="/timer/5-minutes"
+              className="hover:text-white transition-colors"
+            >
+              5 minute timer
+            </Link>
+            <Link
+              href="/time/india"
+              className="hover:text-white transition-colors"
+            >
+              Time in India
+            </Link>
+            <Link
+              href="/world-clock"
+              className="hover:text-white transition-colors"
+            >
+              World Clock
+            </Link>
           </div>
         </div>
 
@@ -58,13 +81,48 @@ export default function Footer() {
             Time Zones
           </h4>
           <div className="flex flex-col gap-2.5 text-sm">
-            <Link href="/#us-map" className="hover:text-white transition-colors">US Map</Link>
-            <Link href="/time-zone/pacific" className="hover:text-white transition-colors">Pacific time zone</Link>
-            <Link href="/time-zone/mountain" className="hover:text-white transition-colors">Mountain time zone</Link>
-            <Link href="/time-zone/central" className="hover:text-white transition-colors">Central time zone</Link>
-            <Link href="/time-zone/eastern" className="hover:text-white transition-colors">Eastern time zone</Link>
-            <Link href="/time-zone/convert" className="hover:text-white transition-colors">Convert a time zone</Link>
-            <Link href="/daylight-savings" className="hover:text-white transition-colors">Daylight savings 2024</Link>
+            <Link
+              href="/#us-map"
+              className="hover:text-white transition-colors"
+            >
+              US Map
+            </Link>
+            <Link
+              href="/time-zone/pacific"
+              className="hover:text-white transition-colors"
+            >
+              Pacific time zone
+            </Link>
+            <Link
+              href="/time-zone/mountain"
+              className="hover:text-white transition-colors"
+            >
+              Mountain time zone
+            </Link>
+            <Link
+              href="/time-zone/central"
+              className="hover:text-white transition-colors"
+            >
+              Central time zone
+            </Link>
+            <Link
+              href="/time-zone/eastern"
+              className="hover:text-white transition-colors"
+            >
+              Eastern time zone
+            </Link>
+            <Link
+              href="/time-zone/convert"
+              className="hover:text-white transition-colors"
+            >
+              Convert a time zone
+            </Link>
+            <Link
+              href="/daylight-savings"
+              className="hover:text-white transition-colors"
+            >
+              Daylight savings 2024
+            </Link>
           </div>
         </div>
 
@@ -74,8 +132,18 @@ export default function Footer() {
             Maps
           </h4>
           <div className="flex flex-col gap-2.5 text-sm">
-            <Link href="/map/usa" className="hover:text-white transition-colors">Map of USA</Link>
-            <Link href="/map/printable" className="hover:text-white transition-colors">Printable maps</Link>
+            <Link
+              href="/map/usa"
+              className="hover:text-white transition-colors"
+            >
+              Map of USA
+            </Link>
+            <Link
+              href="/map/printable"
+              className="hover:text-white transition-colors"
+            >
+              Printable maps
+            </Link>
           </div>
         </div>
 
@@ -92,15 +160,22 @@ export default function Footer() {
             Share Feedback
           </button>
         </div>
-
       </div>
 
       {/* Copy info */}
-      <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-4">
-        <span>© 2026 U.S. Time & Weather. All rights reserved.</span>
-        <div className="flex gap-4">
-          <a href="#" className="hover:text-gray-300">Privacy Policy</a>
-          <a href="#" className="hover:text-gray-300">Terms of Service</a>
+      <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400 gap-4">
+        <span>© 2026 U.S.A. Time & Weather. All rights reserved.</span>
+        <div className="flex items-center gap-2">
+          <span>Made by Umair at</span>
+          <Link
+            href="https://umairlab.com"
+            className="flex items-baseline font-comfortaa gap-1 tracking-tighter"
+          >
+            <span className="text-white font-bold text-lg">.umair</span>
+            <span className="font-comfortaa text-transparent bg-gradient-to-tr from-[#b622a7] to-primary bg-clip-text">
+              lab
+            </span>
+          </Link>
         </div>
       </div>
 
@@ -118,13 +193,25 @@ export default function Footer() {
             {feedbackSubmitted ? (
               <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
                 <CheckCircle className="size-12 text-[#2EAFFF] " />
-                <h3 className="text-lg font-bold font-comfortaa">Feedback Submitted!</h3>
-                <p className="text-gray-400 text-xs">Thank you for helping us improve.</p>
+                <h3 className="text-lg font-bold font-comfortaa">
+                  Feedback Submitted!
+                </h3>
+                <p className="text-gray-400 text-xs">
+                  Thank you for helping us improve.
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleFeedbackSubmit} className="flex flex-col gap-4">
-                <h3 className="text-lg font-bold font-comfortaa">Share your feedback</h3>
-                <p className="text-gray-400 text-xs">Let us know how we can make this U.S. Time Zones application better.</p>
+              <form
+                onSubmit={handleFeedbackSubmit}
+                className="flex flex-col gap-4"
+              >
+                <h3 className="text-lg font-bold font-comfortaa">
+                  Share your feedback
+                </h3>
+                <p className="text-gray-400 text-xs">
+                  Let us know how we can make this U.S. Time Zones application
+                  better.
+                </p>
                 <textarea
                   required
                   rows={4}

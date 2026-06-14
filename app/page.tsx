@@ -180,7 +180,7 @@ export default function Home() {
         if (parent) {
           parent.scrollBy({
             top: e.deltaY,
-            behavior: "auto"
+            behavior: "smooth"
           });
         }
       }
@@ -198,8 +198,9 @@ export default function Home() {
         orientation: 'horizontal',
         gestureOrientation: 'vertical',
         smoothWheel: true,
-        lerp: 0.05,            // Lower value increases scroll smoothing/inertia (default is 0.1)
-        wheelMultiplier: 0.8,  // Adjust wheel sensitivity for premium fluid feel
+        syncTouch: true,
+        lerp: 0.12,
+        wheelMultiplier: 1,
       });
 
       const raf = (time: number) => {
@@ -215,6 +216,8 @@ export default function Home() {
       if (lenisInstance) lenisInstance.destroy();
     };
   }, [displayStates, isHydrated]);
+
+
 
   const handleRefreshAll = () => {
     setLoadedCount(0); // re-show the loading screen on refresh-all
@@ -252,7 +255,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans overflow-y-auto overflow-x-hidden select-none scroll-smooth">
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans overflow-y-auto overflow-x-hidden select-none">
       {/* Top Header Control Panel */}
       <DashboardHeader
         tempUnit={tempUnit}
