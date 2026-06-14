@@ -184,7 +184,7 @@ export async function fetchPixabayImage(
   seed: number,
   depth = 0
 ): Promise<string> {
-  const apiKey = '56211491-b68eb2daf045e4b1a9d8a5db8';
+  const apiKey = process.env.NEXT_PUBLIC_PIXABAY_API_KEY || '';
   
   // Prevent infinite loop recursion
   if (depth > 1) {
@@ -291,7 +291,7 @@ export function getDashboardImage(
   mode: 'curated' | 'dynamic',
   seed: number
 ): string {
-  const apiKey = '56211491-b68eb2daf045e4b1a9d8a5db8';
+  const apiKey = process.env.NEXT_PUBLIC_PIXABAY_API_KEY || '';
   const query = buildPixabayQuery(state, timeOfDay, weather);
   
   // Use different pages based on seed for variety
