@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 // import { Geist, Geist_Mono } from "next/font/google";
-import { Poppins, Comfortaa } from "next/font/google";
+import { Poppins, Comfortaa,Orbitron } from "next/font/google";
 
 import "./globals.css";
 
@@ -12,6 +12,12 @@ const poppins = Poppins({
 
 const comfortaa = Comfortaa({
   variable: "--font-comfortaa",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const orbitron = Orbitron({
+  variable: "--font-orbitron",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -30,14 +36,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${comfortaa.variable} h-full antialiased dark`}
+      className={`${poppins.variable} ${comfortaa.variable} ${orbitron.variable} h-full antialiased `}
     >
       <head>
-        {/* Preconnect to the image CDN so the browser can start the TLS
-            handshake before the first <img> request fires. Cuts the time
-            to first byte for cross-origin images noticeably. The actual
-            bytes come from cdn.pixabay.com (the API itself is JSON and
-            small). */}
+  
         <link rel="preconnect" href="https://cdn.pixabay.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.pixabay.com" />
         <link rel="preconnect" href="https://pixabay.com" crossOrigin="anonymous" />

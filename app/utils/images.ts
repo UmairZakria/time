@@ -187,7 +187,7 @@ export async function fetchPixabayImage(
   const apiKey = '56211491-b68eb2daf045e4b1a9d8a5db8';
   
   // Prevent infinite loop recursion
-  if (depth > 3) {
+  if (depth > 1) {
     return getDefaultImage(state, seed);
   }
 
@@ -196,13 +196,9 @@ export async function fetchPixabayImage(
   const city = stateCityMap[state] || state;
   
   if (depth === 0) {
-    query = buildPixabayQuery(state, timeOfDay, weather);
-  } else if (depth === 1) {
     query = city;
-  } else if (depth === 2) {
-    query = `${state} landscape`;
   } else {
-    query = 'nature landscape';
+    query = `${state} landscape`;
   }
 
   try {
@@ -215,7 +211,7 @@ export async function fetchPixabayImage(
 
     if (!response.ok) {
       console.error('Pixabay API error:', response.statusText);
-      return await fetchPixabayImage(state, timeOfDay, weather, seed, depth + 1);
+      return getDefaultImage(state, seed);
     }
 
     const data = await response.json();
@@ -223,7 +219,9 @@ export async function fetchPixabayImage(
     if (data.hits && data.hits.length > 0) {
       const imageIndex = seed % data.hits.length;
       const hit = data.hits[imageIndex];
-      return hit.webformatURL || hit.largeImageURL;
+      const imageUrl = hit.webformatURL || hit.largeImageURL;
+      if (imageUrl) return imageUrl;
+      return getDefaultImage(state, seed);
     } else if (data.totalHits > 0 && randomPage > 1) {
       // The query has results, but our random page number was out of bounds.
       // Re-fetch page 1 for this exact query to get the actual results.
@@ -234,7 +232,8 @@ export async function fetchPixabayImage(
         if (fallbackData.hits && fallbackData.hits.length > 0) {
           const imageIndex = seed % fallbackData.hits.length;
           const hit = fallbackData.hits[imageIndex];
-          return hit.webformatURL || hit.largeImageURL;
+          const imageUrl = hit.webformatURL || hit.largeImageURL;
+          if (imageUrl) return imageUrl;
         }
       }
       return await fetchPixabayImage(state, timeOfDay, weather, seed, depth + 1);
@@ -245,7 +244,7 @@ export async function fetchPixabayImage(
     }
   } catch (error) {
     console.error('Error fetching from Pixabay:', error);
-    return await fetchPixabayImage(state, timeOfDay, weather, seed, depth + 1);
+    return getDefaultImage(state, seed);
   }
 }
 
@@ -256,24 +255,24 @@ function getDefaultImage(state: string, seed: number): string {
   // We pick a deterministic one based on the state name to ensure each column
   // has a consistent, beautiful, and unique fallback image.
   const fallbacks = [
-    'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1200&q=75', // Golden Gate Bridge
-    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=75', // City skyline
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=75', // Field / house
-    'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=75', // Mountains / lake
-    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=75', // Yosemite Valley
-    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=75', // Foggy forest
-    'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=75', // Forest bridge
-    'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=1200&q=75', // Sunset meadow
-    'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1200&q=75', // Mountain wildflowers
-    'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=1200&q=75', // Pine trees / sky
-    'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1200&q=75', // Sunrise beach
-    'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=75', // Lake / mountain road
-    'https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?auto=format&fit=crop&w=1200&q=75', // Spring field
-    'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=75', // Sunlight woods
-    'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1200&q=75', // Mountain reflection
-    'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1200&q=75', // Starry night sky
-    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=75', // Sandy beach
-    'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=1200&q=75', // Desert landscape
+    'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=600&q=60', // Golden Gate Bridge
+    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=600&q=60', // City skyline
+    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=600&q=60', // Field / house
+    'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=60', // Mountains / lake
+    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=60', // Yosemite Valley
+    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=60', // Foggy forest
+    'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=600&q=60', // Forest bridge
+    'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=600&q=60', // Sunset meadow
+    'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=600&q=60', // Mountain wildflowers
+    'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=60', // Pine trees / sky
+    'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=600&q=60', // Sunrise beach
+    'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=60', // Lake / mountain road
+    'https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?auto=format&fit=crop&w=600&q=60', // Spring field
+    'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=600&q=60', // Sunlight woods
+    'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=600&q=60', // Mountain reflection
+    'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=600&q=60', // Starry night sky
+    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=60', // Sandy beach
+    'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=600&q=60', // Desert landscape
   ];
   // Combine state name with seed to diversify fallback selection
   let hash = 0;

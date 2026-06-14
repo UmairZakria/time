@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, SearchIcon } from 'lucide-react';
 import { Location, locations } from '@/app/utils/locations';
 
 interface StateSelectModalProps {
@@ -57,60 +57,63 @@ export default function StateSelectModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center  bg-black/5 backdrop-blur-sm"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
       }}
+      data-lenis-prevent
     >
       <div
-        className="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden"
+        className=" w-full md:w-[30vw] bg-white/5 p-[1vw] shadow-2xl shadow-black/40  backdrop-blur-2xl  rounded-xl  overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-700 bg-zinc-800">
+        <div className="px-6 py-4  b">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Select a State</h2>
+            <h2 className="text-lg font-poppins text-white">Select a State</h2>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full  flex items-center justify-center transition-colors"
               aria-label="Close modal"
             >
-              <X size={20} className="text-gray-400" />
+              <X size={20} className="text-gray-400 hover:text-red-600 cursor-pointer" />
             </button>
           </div>
         </div>
 
         {/* Search Input */}
-        <div className="px-6 py-4 border-b border-zinc-700 bg-zinc-800">
+        <div className=" py-2 relative">
           <input
             ref={searchInputRef}
             type="text"
-            placeholder="Search by state name or abbreviation..."
+            placeholder="Search a State..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-2.5 bg-zinc-700 border border-zinc-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-[#2EAFFF] transition-colors"
+            className="w-full p-[1vw] text-lg border-b border-white/80 font-comfortaa  text-white placeholder-gray-300 focus:outline-none   transition-all"
           />
+          <SearchIcon className='absolute top-1/2 -translate-y-1/2 right-[6%]' />
+
         </div>
 
         {/* States List */}
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-[20vw] overflow-scroll">
           {filteredLocations.length > 0 ? (
-            <div className="divide-y divide-zinc-700">
+            <div className="divide-y divide-white/10  ">
               {filteredLocations.map((location) => (
                 <button
                   key={location.state}
                   type="button"
                   onClick={() => handleSelect(location)}
-                  className={`w-full px-6 py-3 text-left transition-colors duration-200 flex items-center justify-between hover:bg-zinc-700 cursor-pointer ${
+                  className={`w-full px-[0.9vw] py-[1vw]  font-comfortaa text-lg  transition-all duration-300 ease-in-out flex items-center justify-between hover:bg-primary/10 hover:shadow-lg cursor-pointer ${
                     currentState === location.state
-                      ? 'bg-[#2EAFFF]/20 text-[#2EAFFF]'
-                      : 'text-gray-300 hover:text-white'
+                      ? 'bg-white/20 text-[#2EAFFF]'
+                      : 'text-gray-100 hover:text-white'
                   }`}
                 >
                   <div>
                     <span className="font-semibold">{location.state}</span>
-                    <span className="text-xs text-gray-500 ml-2">
+                    <span className="text-xs text-gray-400 ml-2">
                       ({location.abbreviation})
                     </span>
                   </div>

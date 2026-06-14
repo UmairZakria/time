@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import gsap from "gsap";
 import { RefreshCw, MapPin } from "lucide-react";
 import { Location } from "@/app/utils/locations";
 import {
@@ -34,6 +35,10 @@ interface USStateColumnProps {
   /** When true, the column's image is treated as above-the-fold and gets
    *  a high fetch priority. */
   priority?: boolean;
+  /** Index of this column in the row — used to stagger the entrance. */
+  columnIndex?: number;
+  /** When true, runs the staggered pull-up entrance animation. */
+  animateIn?: boolean;
 }
 
 // Local "view model" stored in component state.
@@ -59,6 +64,8 @@ export default function USStateColumn({
   onStateChange,
   onImageLoaded,
   priority = false,
+  columnIndex = 0,
+  animateIn = false,
 }: USStateColumnProps) {
   const [weather, setWeather] = useState<WeatherState>({
     temperature: tempUnit === "F" ? 72 : 22,
@@ -85,6 +92,13 @@ export default function USStateColumn({
   const onImageLoadedRef = useRef(onImageLoaded);
   onImageLoadedRef.current = onImageLoaded;
 
+  // Refs for the two layered visual elements: `columnRef` is the full
+  // per-state column we animate in from below, `cardRef` is the inner
+  // tilt card on top of the background image.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+
   // Memoized image-loaded callback. We dedupe in case the image URL does
   // not change between renders (e.g. the parent re-renders the column).
   // The error variant still counts as "loaded" so a single broken image
@@ -104,10 +118,34 @@ export default function USStateColumn({
     }
   }, [bgImage]);
 
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+  // Staggered pull-up entrance: when the parent flips `animateIn` to true
+  // (i.e. the LoadingScreen has finished its reveal animation and is
+  // sliding off-screen), each column rises from below with an index-based
+  // delay. The animation is one-shot per mount per `animateIn` flip.
+  useEffect(() => {
+    const el = columnRef.current;
+    if (!el) return;
 
-  // The OpenWeather free /weather endpoint does not return UV, so we keep
+    // Park each column below its final position the first time it mounts,
+    // so the LoadingScreen (which is z-9999) can finish its reveal and
+    // slide-out without the columns being visible at y=0 first. We only
+    // do this until the parent has told us `animateIn` is true.
+    if (!animateIn) {
+      gsap.set(el, { y: "100%", opacity: 0 });
+      return;
+    }
+
+    const delay = columnIndex * 0.08;
+
+    gsap.to(el, {
+      y: "0%",
+      opacity: 1,
+      duration: 0.9,
+      ease: "power3.out",
+      delay,
+    });
+  }, [animateIn, columnIndex]);
+
   // it undefined for now. The details modal renders "N/A" in that case.
 
   // Pick a representative background for the OpenWeather icon (currently
@@ -282,11 +320,14 @@ export default function USStateColumn({
 
   // Background image (Pixabay)
   useEffect(() => {
+    // If weather is still loading, wait for the actual weather category
+    // so we don't start duplicate fetches on mount.
+    if (weather.loading && simulatedWeather === null) return;
+
     let active = true;
 
     const fetchImage = async () => {
       try {
-        setBgImage("");
         // Flip into the "swapping" state the moment we know we're about to
         // fetch a new image, so the per-column skeleton shows up
         // immediately. The SmartBackgroundImage will replace it once the
@@ -338,7 +379,7 @@ export default function USStateColumn({
     // decorate a one-shot <link> tag and we don't want a re-render of the
     // parent (priority changes are visual-hint only) to re-fetch images.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.state, timeOfDay, weatherCategory, globalSeed, localSeed]);
+  }, [location.state, timeOfDay, weatherCategory, globalSeed, localSeed, weather.loading, simulatedWeather]);
 
   // No manual °C↔°F conversion anymore: fetchCurrentWeather returns the
   // temperature in the unit we asked for. We just label it correctly.
@@ -400,6 +441,7 @@ export default function USStateColumn({
 
   return (
     <div
+      ref={columnRef}
       onClick={handleCardClick}
       className="group relative flex-[1] hover:flex-[2] md:hover:flex-[1.5] h-[calc(100vh-73px)] border-r border-white/5 last:border-r-0 transition-all duration-700 ease-out overflow-hidden cursor-pointer select-none"
     >
@@ -426,7 +468,7 @@ export default function USStateColumn({
       <div className="absolute inset-0 bg-black/50" />
 
       {/* Dynamic Animated Particles Layer */}
-      <WeatherParticles weather={weatherCategory} isNight={isNight} />
+      <WeatherParticles weather={weatherCategory} isNight={false} />
 
       {/* Image-swap skeleton badge — shown whenever we are mid-load for a
           new image (state change, refresh, refresh-all). Sits above the
@@ -477,8 +519,7 @@ export default function USStateColumn({
         <div
           ref={cardRef}
           style={tiltStyle}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
+         
           className="w-full max-w-[200px] sm:max-w-[220px] p-6 rounded-2xl flex flex-col items-center text-center transition-all duration-500 select-none pointer-events-auto"
         >
           {/* Clock Display */}

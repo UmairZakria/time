@@ -49,10 +49,20 @@ export default function SmartBackgroundImage({
   onLoadRef.current = onLoad;
   onErrorRef.current = onError;
 
+  const imgRef = useRef<HTMLImageElement>(null);
+
   // Reset state whenever the source changes so we re-show the skeleton.
   useEffect(() => {
     setPhase(placeholder ? "lqip" : "skeleton");
   }, [src, placeholder]);
+
+  // Handle cached images that might have finished loading before the onLoad handler is attached.
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete) {
+      setPhase("full");
+      onLoadRef.current?.();
+    }
+  }, [src]);
 
   // Safety net: if neither load nor error fires within 5s (e.g. the
   // network is being throttled, the image was blocked, or the browser
@@ -101,6 +111,7 @@ export default function SmartBackgroundImage({
           them with the loading screen overlay anyway — the crossfade is
           what hides any late arrivals. */}
       <img
+        ref={imgRef}
         key={src}
         src={src}
         alt={alt}

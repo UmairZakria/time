@@ -9,13 +9,15 @@ import CitySearchDropdown from '@/app/components/CitySearchDropdown';
 import USStateColumn from '@/app/components/USStateColumn';
 import StateDetailsModal from '@/app/components/StateDetailsModal';
 import LoadingScreen from '@/app/components/LoadingScreen';
+import USAMapSection from '@/app/components/USAMapSection';
+import Footer from '@/app/components/Footer';
 
 export default function Home() {
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('F');
   const [timeFormat, setTimeFormat] = useState<'12' | '24'>('12');
   const [imageMode, setImageMode] = useState<'curated' | 'dynamic'>('curated');
   const [simulatedWeather, setSimulatedWeather] = useState<WeatherCategory | null>(null);
-  const [globalSeed, setGlobalSeed] = useState<number>(() => Math.floor(Math.random() * 1000));
+  const [globalSeed, setGlobalSeed] = useState<number>(0);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
 
   // Default 10 target US states
@@ -48,6 +50,9 @@ export default function Home() {
   // first paint (no need to wait for the localStorage effect to flip
   // `isHydrated`, which was making the splash pop in late).
   const [loadingScreenDone, setLoadingScreenDone] = useState(false);
+  // Flips to true after the loading screen has fully animated out — used
+  // to trigger the staggered pull-up of the USStateColumn cards.
+  const [columnsAnimateIn, setColumnsAnimateIn] = useState(false);
   const totalColumns = displayStates.length;
   const handleColumnImageLoaded = useCallback(() => {
     setLoadedCount((c) => c + 1);
@@ -60,21 +65,30 @@ export default function Home() {
   useEffect(() => {
     setLoadedCount(0);
     setLoadingScreenDone(false);
+    setColumnsAnimateIn(false);
   }, [globalSeed]);
 
-  // We only need the first ~5 columns to feel "loaded" — the rest are
-  // off-screen and their SmartBackgroundImage crossfade hides any delay.
-  // Math.max guards against totalColumns === 0 (empty dashboard) and we
-  // additionally dismiss immediately below in that edge case.
-  const REQUIRED_LOADED = Math.min(5, Math.max(1, totalColumns));
+  // Wait for all columns to load their background images.
+  const REQUIRED_LOADED = totalColumns;
 
   // Dismiss the loading screen as soon as enough columns have reported
-  // their image is ready, or when the dashboard is empty.
+  // their image is ready, or when the dashboard is empty. We then enforce
+  // a minimum visible time so the loading-screen animation always plays
+  // to completion (progress bar reaches 100%, logo fully revealed)
+  // regardless of how fast the images came back.
+  const [loadingStartedAt, setLoadingStartedAt] = useState<number>(() =>
+    typeof window === "undefined" ? 0 : Date.now(),
+  );
   useEffect(() => {
-    if (totalColumns === 0 || loadedCount >= REQUIRED_LOADED) {
-      setLoadingScreenDone(true);
-    }
-  }, [loadedCount, REQUIRED_LOADED, totalColumns]);
+    const MIN_VISIBLE_MS = 1800; // let the reveal animation play out fully
+    if (loadingStartedAt === 0) return;
+    const elapsed = Date.now() - loadingStartedAt;
+    const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
+    const ready = totalColumns === 0 || loadedCount >= REQUIRED_LOADED;
+    if (!ready) return;
+    const t = setTimeout(() => setLoadingScreenDone(true), wait);
+    return () => clearTimeout(t);
+  }, [loadedCount, REQUIRED_LOADED, totalColumns, loadingStartedAt]);
 
   // Hard timeout safety net: if the network is slow, force-dismiss the
   // loading screen after 5s so the user is never stuck looking at it.
@@ -84,7 +98,27 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [globalSeed]);
 
-  // Load from localStorage on mount
+  // Once the loading screen has finished its slide-out animation, trigger
+  // the staggered pull-up of the USStateColumn cards.
+  const [loadingFullyOut, setLoadingFullyOut] = useState(false);
+  useEffect(() => {
+    if (loadingScreenDone && !loadingFullyOut) {
+      const t = setTimeout(() => setLoadingFullyOut(true), 950);
+      return () => clearTimeout(t);
+    }
+  }, [loadingScreenDone, loadingFullyOut]);
+  useEffect(() => {
+    if (loadingFullyOut) setColumnsAnimateIn(true);
+  }, [loadingFullyOut]);
+
+  // After hydration, generate a random seed client‑side to avoid SSR/CSR mismatch.
+  useEffect(() => {
+    if (isHydrated) {
+      setGlobalSeed(Math.floor(Math.random() * 1000));
+    }
+  }, [isHydrated]);
+
+  // Load displayed states from localStorage on mount
   useEffect(() => {
     const savedStates = localStorage.getItem('displayStates');
     if (savedStates) {
@@ -93,10 +127,8 @@ export default function Home() {
         const loadedStates = stateNames
           .map((stateName) => locations.find((loc) => loc.state === stateName))
           .filter((loc): loc is Location => !!loc);
-        
         if (loadedStates.length > 0) {
           if (loadedStates.length < 10) {
-            // Fill up to 10 using defaultStates that are not already present
             const merged = [...loadedStates];
             for (const defaultLoc of defaultStates) {
               if (merged.length >= 10) break;
@@ -108,11 +140,15 @@ export default function Home() {
           } else {
             setDisplayStates(loadedStates);
           }
+        } else {
+          setDisplayStates(defaultStates);
         }
       } catch (error) {
         console.error('Failed to load displayStates from localStorage:', error);
         setDisplayStates(defaultStates);
       }
+    } else {
+      setDisplayStates(defaultStates);
     }
     setIsHydrated(true);
   }, []);
@@ -130,6 +166,27 @@ export default function Home() {
     const container = containerRef.current;
     const content = contentRef.current;
     if (!container || !content || !isHydrated) return;
+
+    // Allow vertical scroll chaining to the parent page when horizontal limits are reached
+    const handleWheel = (e: WheelEvent) => {
+      const isAtEnd = container.scrollLeft >= container.scrollWidth - container.clientWidth - 5;
+      const isAtStart = container.scrollLeft <= 5;
+      
+      // If at the end and scrolling down, or at the start and scrolling up,
+      // stop propagation so Lenis doesn't intercept it, and scroll the parent page vertically.
+      if ((isAtEnd && e.deltaY > 0) || (isAtStart && e.deltaY < 0)) {
+        e.stopPropagation();
+        const parent = container.parentElement;
+        if (parent) {
+          parent.scrollBy({
+            top: e.deltaY,
+            behavior: "auto"
+          });
+        }
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { capture: true, passive: true });
 
     let lenisInstance: any;
     let rafId: number;
@@ -153,6 +210,7 @@ export default function Home() {
     });
 
     return () => {
+      container.removeEventListener('wheel', handleWheel, { capture: true });
       if (rafId) cancelAnimationFrame(rafId);
       if (lenisInstance) lenisInstance.destroy();
     };
@@ -161,6 +219,9 @@ export default function Home() {
   const handleRefreshAll = () => {
     setLoadedCount(0); // re-show the loading screen on refresh-all
     setLoadingScreenDone(false);
+    setLoadingFullyOut(false);
+    setColumnsAnimateIn(false);
+    setLoadingStartedAt(Date.now());
     setGlobalSeed((prev) => prev + 1);
   };
 
@@ -191,7 +252,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans overflow-hidden select-none">
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans overflow-y-auto overflow-x-hidden select-none scroll-smooth">
       {/* Top Header Control Panel */}
       <DashboardHeader
         tempUnit={tempUnit}
@@ -203,6 +264,7 @@ export default function Home() {
         simulatedWeather={simulatedWeather}
         setSimulatedWeather={setSimulatedWeather}
         onRefreshAll={handleRefreshAll}
+        animateIn={columnsAnimateIn}
       />
 
       {/* Full-page loading screen shown on first paint and during
@@ -245,6 +307,8 @@ export default function Home() {
                 // Above-the-fold columns get high fetch priority so the
                 // browser starts downloading them before the rest.
                 priority={index < 3}
+                columnIndex={index}
+                animateIn={columnsAnimateIn}
               />
             ))
           ) : (
@@ -262,6 +326,15 @@ export default function Home() {
           )}
         </main>
       </div>
+
+      {/* Interactive U.S. Time Zones Map Section */}
+      <USAMapSection 
+        onAddState={handleAddLocation} 
+        displayStates={displayStates} 
+      />
+
+      {/* Page Footer */}
+      <Footer />
 
       {/* Detailed Weather Forecast & Stats Modal */}
       {/* {selectedLocation && (
